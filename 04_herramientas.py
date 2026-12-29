@@ -2,7 +2,7 @@ import argparse
 import os
 import re
 import sys
-from typing import Annotated, Literal, TypedDict
+from typing import Annotated, Literal, Sequence, TypedDict
 from uuid import uuid4
 
 from langchain_core.language_models.chat_models import BaseChatModel
@@ -13,7 +13,7 @@ from langchain_core.messages import (
     SystemMessage,
     ToolMessage,
 )
-from langchain_core.tools import tool
+from langchain_core.tools import BaseTool, tool
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
@@ -171,13 +171,19 @@ def responder_limite(estado: Estado) -> ActualizacionEstado:
     return {"messages": respuestas}
 
 
-def crear_grafo(modelo: BaseChatModel, checkpointer: SqliteSaver):
-    modelo_con_herramientas = modelo.bind_tools(HERRAMIENTAS)
+def crear_grafo(
+    modelo: BaseChatModel,
+    checkpointer: SqliteSaver,
+    instrucciones: str = INSTRUCCIONES_SOPORTE,
+    herramientas: Sequence[BaseTool] | None = None,
+):
+    herramientas_activas = list(HERRAMIENTAS if herramientas is None else herramientas)
+    modelo_con_herramientas = modelo.bind_tools(herramientas_activas)
 
     def responder(estado: Estado) -> ActualizacionEstado:
         respuesta = modelo_con_herramientas.invoke(
             [
-                SystemMessage(content=INSTRUCCIONES_SOPORTE),
+                SystemMessage(content=instrucciones),
                 *estado["messages"],
             ]
         )
@@ -185,7 +191,7 @@ def crear_grafo(modelo: BaseChatModel, checkpointer: SqliteSaver):
 
     builder = StateGraph(Estado)
     builder.add_node("asistente", responder)
-    builder.add_node("herramientas", ToolNode(HERRAMIENTAS))
+    builder.add_node("herramientas", ToolNode(herramientas_activas))
     builder.add_node("contar_llamadas", contar_llamadas)
     builder.add_node("limite", responder_limite)
     builder.add_edge(START, "asistente")

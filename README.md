@@ -12,12 +12,15 @@ un flujo sencillo hasta un chatbot con herramientas y memoria persistente.
 | [`02_chatbot.py`](./02_chatbot.py) | Chat de varios turnos con un modelo y una herramienta de consulta de pedidos ficticios. |
 | [`03_memoria.py`](./03_memoria.py) | Checkpointer `SqliteSaver` para guardar y reanudar conversaciones usando `thread_id`. |
 | [`04_herramientas.py`](./04_herramientas.py) | Memoria y dos herramientas de solo lectura, con un máximo de dos llamadas por turno. |
+| [`06_observabilidad.py`](./06_observabilidad.py) | Comparación de prompts fijados, conjunto sintético y trazas en Langfuse y LangSmith. |
 
 Cada ejemplo tiene una guía con explicación y diagrama:
 [`01_grafo.md`](./01_grafo.md), [`02_chatbot.md`](./02_chatbot.md),
 [`03_memoria.md`](./03_memoria.md) y [`04_herramientas.md`](./04_herramientas.md).
 Los casos simulados y sus resultados están en
 [`05_pruebas_herramientas.md`](./05_pruebas_herramientas.md).
+La configuración, evaluación y protección de datos de observabilidad se
+explican en [`06_observabilidad.md`](./06_observabilidad.md).
 
 ## Requisitos
 
@@ -103,6 +106,12 @@ Las pruebas no necesitan una clave de OpenAI ni hacen llamadas de pago:
 python -m unittest -v test_rutas_herramientas
 ```
 
+Para ejecutar también las pruebas de observabilidad, usa:
+
+```bash
+python -m unittest -v test_rutas_herramientas test_observabilidad
+```
+
 En PowerShell, configura la clave antes de ejecutar un ejemplo con modelo:
 
 ```powershell
@@ -111,6 +120,12 @@ $env:OPENAI_API_KEY = "tu-clave"
 
 Opcionalmente, define `OPENAI_MODEL` para elegir otro modelo. El valor
 predeterminado es `gpt-4o-mini`.
+
+### Evaluación y trazas en Langfuse y LangSmith
+
+Sigue [`06_observabilidad.md`](./06_observabilidad.md) para configurar las
+variables de entorno, publicar y fijar las dos versiones de prompt, y ejecutar
+la comparación sintética. El script no instala ni despliega ninguna plataforma.
 
 ## Seguridad
 
